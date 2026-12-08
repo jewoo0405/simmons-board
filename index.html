@@ -169,7 +169,7 @@
     position: absolute;
     left: 50%;
     top: 50%;
-    transform: translate(-50%, -50%) scale(var(--s, 1));
+    transform: translate(-50%, -50%) rotate(var(--r, 0deg)) scale(var(--s, 1));
   }
   #status {
     position: absolute; top: 0; left: 0; right: 0; z-index: 5;
@@ -446,8 +446,13 @@ window.BoardRender = (function () {
   var data = null, dataKey = '', els = [], idx = -1, timer = null;
   var startedAt = Date.now();
 
+  // ?rotate=left | right | 180 : 세로로 건 TV가 가로로 출력할 때 화면을 돌려서 표시
+  var ROT = { left: -90, '-90': -90, '270': -90, right: 90, '90': 90, '180': 180 }[params.get('rotate')] || 0;
   function scale() {
-    document.documentElement.style.setProperty('--s', Math.min(innerWidth / 1080, innerHeight / 1920));
+    var side = ROT === 90 || ROT === -90;
+    var w = side ? innerHeight : innerWidth, hgt = side ? innerWidth : innerHeight;
+    document.documentElement.style.setProperty('--s', Math.min(w / 1080, hgt / 1920));
+    document.documentElement.style.setProperty('--r', ROT + 'deg');
   }
   addEventListener('resize', scale);
   scale();
