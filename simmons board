@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SIMMONS 전자 게시판</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="board.css">
+<style>
+  html, body { margin: 0; height: 100%; background: #111; overflow: hidden; cursor: none; }
+  #stage {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%) scale(var(--s, 1));
+  }
+  #status {
+    position: absolute; top: 0; left: 0; right: 0; z-index: 5;
+    height: 76px; padding: 0 52px;
+    display: flex; justify-content: space-between; align-items: center;
+    color: rgba(255, 255, 255, 0.72); font-size: 28px; font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+  #time { font-size: 32px; font-weight: 700; color: rgba(255, 255, 255, 0.9); }
+  #dots {
+    position: absolute; left: 0; right: 0; bottom: 50px; z-index: 5;
+    display: flex; justify-content: center; gap: 14px;
+  }
+  .dot { width: 14px; height: 14px; border-radius: 7px; background: rgba(128, 118, 110, 0.35); transition: width .4s, background .4s; }
+  .dot.on { width: 46px; background: var(--brown); }
+  #bar { position: absolute; left: 0; bottom: 0; z-index: 5; height: 8px; width: 0; background: var(--brown); }
+</style>
+<script src="config.js"></script>
+<script src="default-data.js"></script>
+<script src="render.js"></script>
+</head>
+<body>
+<div id="stage" class="stage-box">
+  <div id="slides"></div>
+  <div id="status"><span id="date"></span><span id="time"></span></div>
+  <div id="dots"></div>
+  <div id="bar"></div>
+</div>
+<script>
+(function () {
+  'use strict';
+  var CFG = Object.assign({ API_URL: '', SLIDE_SECONDS: 15, REFRESH_MINUTES: 3, RELOAD_HOUR: 4 }, window.BOARD_CONFIG || {});
+  var CACHE_KEY = 'simmons-board-cache';   // 서버 내용 사본 (인터넷이 끊겨도 마지막 내용 표시)
+  var LOCAL_KEY = 'simmons-board-local';   // 로컬 모드 저장 내용
+  var params = new URLSearchParams(location.search);
+  var pinned = params.has('slide') ? Number(params.get('slide')) : null; // ?slide=번호 : 해당 슬라이드 고정 (점검용)
+
+  var holder = document.getElementById('slides');
+  var dotsEl = document.getElementById('dots');
+  var bar = document.getElementById('bar');
+  var data = null, dataKey = '', els = [], idx = -1, timer = null;
+  var startedAt = Date.now();
+
+  function scale() {
+    document.documentElement.style.setProperty('--s', Math.min(innerWidth / 1080, innerHeight / 1920));
+  }
+  addEventListener('resize', scale);
+  scale();
+
+  function readStore(key) {
+    try { var v = localStorage.getItem(key); return v ? JSON.parse(v) : null; } catch (e) { return null; }
+  }
+  function valid(d) { return d && Array.isArray(d.slides); }
+
+  async function load() {
+    if (!CFG.API_URL) return readStore(LOCAL_KEY) || window.DEFAULT_BOARD;
+    try {
+      var url = CFG.API_URL + (CFG.API_URL.indexOf('?') < 0 ? '?' : '&') + 't=' + Date.now();
+      var res = await fetch(url, { cache: 'no-store' });
+      var json = await res.json();
+      if (valid(json)) {
+        try { localStorage.setItem(CACHE_KEY, JSON.stringify(json)); } catch (e) {}
+        return json;
+      }
+      if (json && json.empty) return window.DEFAULT_BOARD;
+    } catch (e) {
+      console.warn('게시 내용을 불러오지 못해 저장된 사본을 사용합니다.', e);
+    }
+    return readStore(CACHE_KEY) || window.DEFAULT_BOARD;
+  }
+
+  function seconds(slide) {
+    var v = Number(slide.seconds) || Number(data.settings && data.settings.slideSeconds) || CFG.SLIDE_SECONDS;
+    return Math.max(3, v);
+  }
+
+  function build(next) {
+    var key = JSON.stringify([next.slides, next.settings]);
+    if (key === dataKey) return;            // 바뀐 내용이 없으면 순환을 끊지 않음
+    dataKey = key;
+    data = next;
+    clearTimeout(timer);
+    holder.innerHTML = '';
+    dotsEl.innerHTML = '';
+    els = data.slides.filter(function (s) { return s && s.enabled !== false; }).map(function (s) {
+      var el = BoardRender.render(s);
+      el._slide = s;
+      holder.appendChild(el);
+      dotsEl.appendChild(document.createElement('i')).className = 'dot';
+      return el;
+    });
+    if (!els.length) {
+      holder.innerHTML = '<section class="slide slide-empty active"><p>표시할 게시물이 없습니다.</p></section>';
+      return;
+    }
+    els.forEach(BoardRender.fit);
+    dotsEl.style.display = els.length > 1 ? '' : 'none';
+    idx = pinned != null ? Math.min(Math.max(pinned - 1, 0), els.length - 1) - 1 : -1;
+    advance();
+  }
+
+  function advance() {
+    var prev = els[idx];
+    idx = (idx + 1) % els.length;
+    var el = els[idx];
+    if (prev && prev !== el) prev.classList.remove('active');
+    el.classList.add('active');
+    Array.prototype.forEach.call(dotsEl.children, function (d, i) { d.classList.toggle('on', i === idx); });
+    if (pinned != null || els.length < 2) { bar.style.width = '0'; return; }
+    var sec = seconds(el._slide);
+    bar.style.transition = 'none';
+    bar.style.width = '0';
+    void bar.offsetWidth;
+    bar.style.transition = 'width ' + sec + 's linear';
+    bar.style.width = '100%';
+    timer = setTimeout(advance, sec * 1000);
+  }
+
+  async function refresh() {
+    var d = await load();
+    if (valid(d)) build(d);
+  }
+
+  var DAYS = ['일', '월', '화', '수', '목', '금', '토'];
+  function pad(n) { return String(n).padStart(2, '0'); }
+  function tick() {
+    var d = new Date();
+    document.getElementById('date').textContent = d.getFullYear() + '. ' + pad(d.getMonth() + 1) + '. ' + pad(d.getDate()) + ' (' + DAYS[d.getDay()] + ')';
+    document.getElementById('time').textContent = pad(d.getHours()) + ':' + pad(d.getMinutes());
+  }
+  tick();
+  setInterval(tick, 1000);
+
+  refresh();
+  setInterval(refresh, CFG.REFRESH_MINUTES * 60000);
+  if (document.fonts) document.fonts.ready.then(function () { els.forEach(BoardRender.fit); });
+
+  // 매일 정해진 시각에 새로고침 (메모리 누수 방지, 사이트 수정분 반영)
+  setInterval(function () {
+    if (new Date().getHours() === CFG.RELOAD_HOUR && Date.now() - startedAt > 3600000) location.reload();
+  }, 60000);
+
+  // 로컬 모드: 같은 브라우저의 관리 페이지에서 저장하면 바로 반영
+  addEventListener('storage', function (e) { if (e.key === LOCAL_KEY && !CFG.API_URL) refresh(); });
+})();
+</script>
+</body>
+</html>
