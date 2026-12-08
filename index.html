@@ -5,7 +5,164 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SIMMONS 전자 게시판</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
-<link rel="stylesheet" href="board.css">
+<style>
+/* 전자 게시판 화면 스타일 — 1080 × 1920 세로 기준 */
+:root {
+  --brown: #4b3422;
+  --ink: #231a14;
+  --muted: #6e625a;
+  --paper: #ffffff;
+}
+* { box-sizing: border-box; }
+
+.stage-box {
+  position: relative;
+  width: 1080px;
+  height: 1920px;
+  overflow: hidden;
+  background: var(--paper);
+  font-family: Pretendard, 'Pretendard Variable', 'Malgun Gothic', sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ---------- 공통 슬라이드 ---------- */
+.slide {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--paper);
+  color: var(--ink);
+  opacity: 0;
+  transition: opacity 1s ease;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+.slide.active { opacity: 1; }
+
+.hero {
+  flex: none;
+  background: var(--brown);
+  color: #fff;
+  padding: 130px 80px 68px;
+}
+.hero h1 {
+  margin: 0;
+  font-size: 92px;
+  font-weight: 800;
+  line-height: 1.16;
+  letter-spacing: -0.01em;
+}
+.hero-center { text-align: center; padding: 210px 60px 116px; }
+.hero-center h1 { font-size: 168px; letter-spacing: 0.02em; }
+.hero-sub { margin: 48px 0 0; font-size: 46px; font-weight: 700; line-height: 1.5; }
+.hero-label {
+  display: inline-block;
+  margin-bottom: 36px;
+  padding: 6px 30px;
+  border: 3px solid rgba(255, 255, 255, 0.7);
+  border-radius: 999px;
+  font-size: 34px;
+  font-weight: 700;
+}
+
+/* 본문: 내용이 넘치면 board 스크립트가 --k 값을 줄여 자동으로 맞춤 */
+.fit {
+  --k: 1;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  padding: 64px 80px 24px;
+}
+.fit-inner { margin-block: auto; }
+.fit-top .fit-inner { margin-top: 0; margin-bottom: auto; }
+
+.foot { flex: none; padding: 28px 80px 120px; }
+.foot-center { text-align: center; }
+.foot-split { display: flex; justify-content: space-between; align-items: flex-end; }
+.foot-split .sign { text-align: right; }
+.sign-date { font-size: 30px; color: #4a4038; }
+.sign-name { margin-top: 8px; font-size: 36px; font-weight: 700; }
+.wordmark {
+  font-family: 'Times New Roman', Didot, Georgia, serif;
+  font-size: 66px;
+  line-height: 1;
+  letter-spacing: 0.06em;
+  color: var(--ink);
+}
+.foot-center .wordmark { margin-top: 56px; }
+.foot-split .wordmark { font-size: 48px; }
+
+/* ---------- 문단형 방침 ---------- */
+.statement-body p {
+  margin: 0 0 calc(70px * var(--k));
+  font-size: calc(46px * var(--k));
+  line-height: 1.75;
+  text-align: center;
+}
+.statement-body p:last-child { margin-bottom: 0; }
+
+/* ---------- 번호형 방침 ---------- */
+.numlist { list-style: none; margin: 0; padding: 0; }
+.numlist li {
+  border-top: 6px solid var(--ink);
+  padding: calc(26px * var(--k)) 0 calc(48px * var(--k));
+}
+.num { display: block; margin-bottom: calc(10px * var(--k)); font-size: calc(44px * var(--k)); font-weight: 700; }
+.numtext { font-size: calc(54px * var(--k)); font-weight: 800; line-height: 1.38; }
+.note {
+  margin: 0;
+  padding-top: calc(30px * var(--k));
+  border-top: 2px solid var(--ink);
+  font-size: calc(30px * var(--k));
+  line-height: 1.65;
+  color: var(--muted);
+}
+
+/* ---------- 목표 ---------- */
+.goal {
+  display: grid;
+  grid-template-columns: 300px 1fr;
+  gap: 36px;
+  border-top: 6px solid var(--ink);
+  padding: calc(30px * var(--k)) 0 calc(46px * var(--k));
+}
+.goal-name h2 { margin: 0; font-size: calc(48px * var(--k)); font-weight: 800; line-height: 1.22; }
+.goal-name p { margin: calc(16px * var(--k)) 0 0; font-size: calc(26px * var(--k)); line-height: 1.5; color: var(--muted); }
+.gi-head {
+  margin-top: calc(14px * var(--k));
+  padding-left: 0.75em;
+  text-indent: -0.75em;
+  font-size: calc(31px * var(--k));
+  font-weight: 700;
+  line-height: 1.45;
+}
+.gi-head:first-child { margin-top: 0; }
+.gi-head::before { content: '·'; display: inline-block; width: 0.75em; text-indent: 0; }
+.gi-detail { padding-left: 0.85em; font-size: calc(29px * var(--k)); line-height: 1.5; color: #3d332c; }
+
+/* ---------- 공지 ---------- */
+.notice-img {
+  display: block;
+  width: 100%;
+  max-height: calc(860px * var(--k));
+  margin-bottom: calc(48px * var(--k));
+  object-fit: contain;
+  border-radius: 16px;
+}
+.notice-body p { margin: 0 0 calc(40px * var(--k)); font-size: calc(48px * var(--k)); line-height: 1.7; }
+.notice-body p:last-child { margin-bottom: 0; }
+
+/* ---------- 이미지/포스터 ---------- */
+.slide-image { background: #000; }
+.img-full { flex: 1; min-height: 0; width: 100%; object-fit: contain; }
+.img-full.cover { object-fit: cover; }
+.img-caption { flex: none; padding: 32px 60px 100px; color: #fff; font-size: 40px; text-align: center; }
+
+.slide-empty { align-items: center; justify-content: center; font-size: 48px; color: var(--muted); }
+</style>
 <style>
   html, body { margin: 0; height: 100%; background: #111; overflow: hidden; cursor: none; }
   #stage {
@@ -31,8 +188,241 @@
   #bar { position: absolute; left: 0; bottom: 0; z-index: 5; height: 8px; width: 0; background: var(--brown); }
 </style>
 <script src="config.js"></script>
-<script src="default-data.js"></script>
-<script src="render.js"></script>
+<script>
+// 기본 게시 내용 (서버에 저장된 내용이 없을 때 표시됩니다)
+window.DEFAULT_BOARD = {
+  settings: { slideSeconds: 15 },
+  slides: [
+    {
+      id: 'mgmt-policy',
+      type: 'statement',
+      title: '경영 방침',
+      subtitle: '“고객에게는 프리미엄”, “일하는 방식은 스마트”,\n“사람에게는 미래를”',
+      body:
+        '단순한 침대 브랜드를 넘어,\n질 좋은 숙면의 가치를 전하는 프리미엄 브랜드로,\n탁월한 성과를 추구한다.\n\n' +
+        '스마트한 업무 방식과 조직력을 바탕으로\n미래지향적 인재와 회사가 함께\n성장을 멈추지 않는다.\n\n' +
+        '안전과 품질에 타협하지 않고,\n고객과 직원, 그리고 사회에게 지속적인 신뢰를 받는\n브랜드가 된다.',
+      date: '2026년 1월 2일',
+      signer: '(주)시몬스 대표이사 김민수'
+    },
+    {
+      id: 'quality-policy',
+      type: 'list',
+      title: '품질 및 고객만족\n경영 방침',
+      items: [
+        '품질과 고객의 안전은\n모든 시몬스 인(人)의 자부심이다.',
+        '품질을 저해하는 어떠한 관행 및\n상황과도 타협하지 않는다.',
+        '"고객 만족" 을 넘어서는 것을 최우선 가치로,\n최고 품질을 추구한다.',
+        '고객경험 전 과정에서 고객의 신뢰를 받기 위해\n지속적으로 개선한다.'
+      ],
+      note:
+        '위 "품질 및 고객만족 경영" 방침은 "품질에 대한 고집으로 기본 원칙을 지킨다." 라는 경영철학 달성의 전제 조건으로, ' +
+        '완벽한 품질로 고객에게 프리미엄 숙면 경험과 가치를 제공함을 목표로 전 임직원은 투명한 소통과 및 협업 문화를 구축하여 ' +
+        '경영 시스템을 지속적으로 개선해 나간다.',
+      date: '2026년 1월 2일',
+      signer: '(주)시몬스 대표이사 김민수'
+    },
+    {
+      id: 'quality-goals',
+      type: 'goals',
+      title: '품질 및 고객만족\n경영 목표',
+      seconds: 20,
+      groups: [
+        {
+          name: '품질 혁신',
+          sub: '프리미엄 품질 확보 :\n품질 및 시스템 차별화',
+          text:
+            '· 제품(매트리스) 경쟁력 강화\n더마 테스트 인증 범위 확대 : N32→BLACK\n' +
+            '· 양산 품질 수준 향상 : 고객 품질 지표 개선\nA/S 제품불량 회수율 : 0.31%↓\n' +
+            '· 신상품 개발 품질 확보\n양산 전 개발 이슈 조치 : 95%↑'
+        },
+        {
+          name: '고객 중심\n경영 강화',
+          sub: '고객 목소리(VOC) 반영',
+          text:
+            '· 고객 중심 품질 경영\n고객만족경영 체계 내재화\nISO 10002 인증 유지 관리 : 시정조치 100%\n' +
+            '· 고객경험 성과지표 관리 및 개선\n고객의 자사 제품 추천 수준 관리 및 개선\nNPS (Net Promotor Score) : 82점↑ (전년비 5% 개선)'
+        },
+        {
+          name: '지속적 개선',
+          sub: '지속적 개선으로\n변화와 성장 추구',
+          text:
+            '· 품질 경영 활동의 성과 입증\n기관 또는 정부 포상 수상 : 1건↑\n' +
+            '· 문제 해결 & 지속적 개선\nNCR Close Rate : 100%\n' +
+            '· 현장 중심 품질 개선 활동\n공정 이슈 개선 : 이슈 조치율 80%↑'
+        },
+        {
+          name: '서비스 품질\n혁신',
+          sub: '고객 중심,\n서비스 품질 강화',
+          text:
+            '· 고객 응대 수준 향상\n교육 프로세스 체계화 및 단계적 교육 실시\n교육 계획 대비 실시율 : 100%\n' +
+            '· 고객 대응 및 서비스 수준 향상\n콜센터 서비스 품질 개선 (KS-CQI인증 유지)↑'
+        }
+      ],
+      date: '2026년 1월 2일',
+      signer: '(주)시몬스 대표이사 김민수'
+    },
+    {
+      id: 'safety-policy',
+      type: 'list',
+      title: '안전보건 환경\n방침',
+      items: [
+        '안전을 최우선 가치로 삼아\n사고 없는 사업장을 만든다.',
+        '위험성평가를 통해 근본적인\n위험요인을 선제적으로 제거한다.',
+        '건강증진을 고도화하여 몸과 마음이 모두\n건강하고 행복한 직장을 구현한다.',
+        '자원 순환 활동으로 지속 가능한\n친환경 경영을 실천한다.'
+      ],
+      note:
+        '우리는 안전보건과 환경을 그 무엇과도 타협할 수 없는 핵심 가치로 삼아, ' +
+        '선제적 위험 예측과 친환경 경영을 통해 무재해 및 지속가능경영을 실현한다.',
+      date: '2026년 1월 2일',
+      signer: '(주)시몬스 대표이사 김민수'
+    },
+    {
+      id: 'safety-goals',
+      type: 'goals',
+      title: '안전보건 환경\n목표',
+      seconds: 20,
+      groups: [
+        {
+          name: '중대재해 ZERO\n목표 달성',
+          sub: '',
+          text: '· 중대산업재해 0건, 업무상 재해율 감소\n· 3대 다발 사고 유형(넘어짐, 끼임, 떨어짐) 집중 관리'
+        },
+        {
+          name: '선제적\n위험성평가 강화',
+          sub: '',
+          text: '· 작업 전 5분 안전미팅(TBM) 100% 실시\n· 고위험작업(밀폐, 화기 등) 특별 관리 및 작업허가제도(PTW) 준수'
+        },
+        {
+          name: '안전보건\n관리체계 강화',
+          sub: '',
+          text: '· 관리감독자 법정 교육 및 직무 역량 강화 특별 교육 100% 이수\n· 외부기관 연계를 통한 유소견자 관리 100% 실시'
+        },
+        {
+          name: '친환경\n사업장 구축',
+          sub: '',
+          text: '· 팩토리움 폐기물 처리량 및 비용 절감\n· 환경 오염물질 데이터 관리'
+        }
+      ],
+      date: '2026년 1월 2일',
+      signer: '(주)시몬스 대표이사 김민수'
+    }
+  ]
+};
+</script>
+<script>
+// 슬라이드 데이터를 화면 요소로 만드는 공용 렌더러 (게시판 화면과 관리 페이지 미리보기에서 함께 사용)
+window.BoardRender = (function () {
+  'use strict';
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function br(s) { return esc(s).replace(/\n/g, '<br>'); }
+  function paragraphs(text) {
+    return String(text || '').split(/\n\s*\n/).map(function (p) { return p.trim(); }).filter(Boolean);
+  }
+
+  var WORDMARK = '<div class="wordmark">SIMMONS</div>';
+
+  function sign(s) {
+    if (!s.date && !s.signer) return '';
+    return '<div class="sign">' +
+      (s.date ? '<div class="sign-date">' + esc(s.date) + '</div>' : '') +
+      (s.signer ? '<div class="sign-name">' + esc(s.signer) + '</div>' : '') +
+      '</div>';
+  }
+  function hero(s) {
+    return '<header class="hero">' +
+      (s.label ? '<div class="hero-label">' + esc(s.label) + '</div>' : '') +
+      '<h1>' + br(s.title) + '</h1></header>';
+  }
+
+  // "·" "-" "•" 로 시작하는 줄 = 굵은 항목, 그 외 줄 = 설명
+  function goalLines(text) {
+    return String(text || '').split('\n').map(function (line) {
+      var t = line.trim();
+      if (!t) return '';
+      var m = t.match(/^[·•\-]\s*(.*)$/);
+      return m ? '<div class="gi-head">' + esc(m[1]) + '</div>' : '<div class="gi-detail">' + esc(t) + '</div>';
+    }).join('');
+  }
+
+  var TEMPLATES = {
+    statement: function (s) {
+      return '<header class="hero hero-center"><h1>' + br(s.title) + '</h1>' +
+        (s.subtitle ? '<p class="hero-sub">' + br(s.subtitle) + '</p>' : '') + '</header>' +
+        '<main class="fit"><div class="fit-inner statement-body">' +
+        paragraphs(s.body).map(function (p) { return '<p>' + br(p) + '</p>'; }).join('') +
+        '</div></main>' +
+        '<footer class="foot foot-center">' + sign(s) + WORDMARK + '</footer>';
+    },
+    list: function (s) {
+      var items = (s.items || []).filter(function (t) { return String(t).trim(); });
+      return hero(s) +
+        '<main class="fit"><div class="fit-inner"><ol class="numlist">' +
+        items.map(function (t, i) {
+          return '<li><span class="num">' + String(i + 1).padStart(2, '0') + '</span><div class="numtext">' + br(t) + '</div></li>';
+        }).join('') + '</ol>' +
+        (s.note ? '<p class="note">' + br(s.note) + '</p>' : '') +
+        '</div></main>' +
+        '<footer class="foot foot-split">' + WORDMARK + sign(s) + '</footer>';
+    },
+    goals: function (s) {
+      return hero(s) +
+        '<main class="fit"><div class="fit-inner">' +
+        (s.groups || []).map(function (g) {
+          return '<section class="goal"><div class="goal-name"><h2>' + br(g.name) + '</h2>' +
+            (g.sub ? '<p>' + br(g.sub) + '</p>' : '') + '</div>' +
+            '<div class="goal-items">' + goalLines(g.text) + '</div></section>';
+        }).join('') +
+        '</div></main>' +
+        '<footer class="foot foot-split">' + WORDMARK + sign(s) + '</footer>';
+    },
+    notice: function (s) {
+      return hero(s) +
+        '<main class="fit fit-top"><div class="fit-inner">' +
+        (s.image ? '<img class="notice-img" src="' + esc(s.image) + '" alt="">' : '') +
+        '<div class="notice-body">' +
+        paragraphs(s.body).map(function (p) { return '<p>' + br(p) + '</p>'; }).join('') +
+        '</div></div></main>' +
+        '<footer class="foot foot-split">' + WORDMARK + sign({ date: s.date }) + '</footer>';
+    },
+    image: function (s) {
+      return '<img class="img-full' + (s.fit === 'cover' ? ' cover' : '') + '" src="' + esc(s.url) + '" alt="">' +
+        (s.caption ? '<div class="img-caption">' + esc(s.caption) + '</div>' : '');
+    }
+  };
+
+  // 본문이 영역을 넘치면 글자 크기를 단계적으로 줄인다
+  function fit(el) {
+    var m = el.querySelector('.fit');
+    if (!m) return;
+    var k = 1;
+    m.style.setProperty('--k', k);
+    while (k > 0.55 && m.scrollHeight > m.clientHeight + 2) {
+      k = Math.round((k - 0.03) * 100) / 100;
+      m.style.setProperty('--k', k);
+    }
+  }
+
+  function render(slide) {
+    var el = document.createElement('section');
+    var type = TEMPLATES[slide.type] ? slide.type : 'notice';
+    el.className = 'slide slide-' + type;
+    el.innerHTML = TEMPLATES[type](slide);
+    Array.prototype.forEach.call(el.querySelectorAll('img'), function (img) {
+      img.addEventListener('load', function () { fit(el); });
+    });
+    return el;
+  }
+
+  return { render: render, fit: fit };
+})();
+</script>
 </head>
 <body>
 <div id="stage" class="stage-box">
