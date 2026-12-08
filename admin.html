@@ -143,6 +143,41 @@
 .gi-head::before { content: '·'; display: inline-block; width: 0.75em; text-indent: 0; }
 .gi-detail { padding-left: 0.85em; font-size: calc(29px * var(--k)); line-height: 1.5; color: #3d332c; }
 
+/* ---------- 키워드 카드 ---------- */
+.hero-intro { margin: 34px 0 0; font-size: 34px; font-weight: 500; line-height: 1.5; color: rgba(255, 255, 255, 0.82); }
+.kw-list { display: flex; flex-direction: column; gap: calc(22px * var(--k)); }
+.kw {
+  display: grid;
+  grid-template-columns: 112px 1fr;
+  gap: 28px;
+  padding: calc(34px * var(--k)) 40px calc(36px * var(--k)) 36px;
+  border-radius: 22px;
+  background: #f5efe9;
+}
+.kw-num {
+  font-family: 'Times New Roman', Didot, Georgia, serif;
+  font-size: calc(76px * var(--k));
+  line-height: 0.95;
+  color: var(--brown);
+}
+.kw-tag { margin-bottom: calc(6px * var(--k)); font-size: calc(26px * var(--k)); font-weight: 600; color: #8a6a4f; line-height: 1.4; }
+.kw-name { margin: 0; font-size: calc(44px * var(--k)); font-weight: 800; line-height: 1.25; letter-spacing: -0.01em; }
+.kw-text { margin: calc(12px * var(--k)) 0 0; font-size: calc(28px * var(--k)); line-height: 1.55; color: #4a4038; }
+.kw-foot { font-size: 32px; font-weight: 700; color: var(--brown); text-align: right; }
+.kw.has-img { grid-template-columns: 100px 1fr 190px; }
+.kw-img { align-self: center; display: flex; align-items: center; justify-content: center; }
+.kw-img img { display: block; max-width: 100%; max-height: calc(150px * var(--k)); object-fit: contain; }
+
+/* ---------- 밝은 테마 (theme: 'light') ---------- */
+.theme-light { background: #fbf8f4; }
+.theme-light .hero { background: linear-gradient(180deg, #efe3d5 0%, #fbf8f4 100%); color: #3b2a1e; padding-bottom: 40px; }
+.theme-light .hero-label { border-color: #b08860; color: #8a5f3c; }
+.theme-light .hero-intro { color: #6e5a4a; }
+.theme-light .kw { background: #fff; border: 2px solid #efe4d8; box-shadow: 0 8px 24px rgba(110, 75, 40, 0.07); }
+.theme-light .kw-num { color: #c0915f; }
+.theme-light .kw-tag { color: #a5784e; }
+.theme-light .kw-foot { color: #8a5f3c; }
+
 /* ---------- 공지 ---------- */
 .notice-img {
   display: block;
@@ -351,6 +386,49 @@ window.DEFAULT_BOARD = {
       ],
       date: '2026년 1월 2일',
       signer: '(주)시몬스 대표이사 김민수'
+    },
+    {
+      id: 'safety-keywords',
+      type: 'keywords',
+      enabled: false,
+      theme: 'light',
+      label: '대국민 안전 확보 프로젝트',
+      title: '국민 매트리스\n5대 안전 키워드',
+      intro: '오직, 시몬스만 국민 매트리스 5대 안전 키워드를 충족합니다.',
+      seconds: 20,
+      groups: [
+        {
+          sub: '생활 방사능으로부터 가족을 지키는',
+          name: '라돈·토론 안전제품 인증',
+          image: 'img/radon.png',
+          text: '시판 매트리스 40여 종 전 제품\n한국표준협회 인증 획득 · 매년 갱신'
+        },
+        {
+          sub: '이웃과 소방관의 안전을 지키는',
+          name: '난연 매트리스',
+          image: 'img/maxsafety.png',
+          text: '국내 최초·유일, 가정용 매트리스 전 제품에\n맥시멈 세이프티 패딩 적용 · 특허 공법 공익 공개'
+        },
+        {
+          sub: '유해물질 DOWN, 건강한 수면 환경',
+          name: '기후에너지환경부 친환경 인증',
+          image: 'img/eco.png',
+          text: '가정용 매트리스 전 제품\n국가 공인 친환경 인증 획득 · 정기 갱신'
+        },
+        {
+          sub: '깨끗한 실내 공기',
+          name: 'UL 그린가드 골드 인증',
+          image: 'img/greenguard.png',
+          text: '의료시설·학교에서도 쓸 수 있는\n최고 등급 실내공기질(VOC) 안전성 인증'
+        },
+        {
+          sub: '예민한 피부도 안심',
+          name: "더마테스트 '엑설런트' 등급",
+          image: 'img/dermatest.png',
+          text: '독일 피부과학 연구기관 더마테스트\n아토피 피부군 패치테스트 저자극 인정'
+        }
+      ],
+      footnote: '침대 구매 시 꼭 확인하세요!'
     }
   ]
 };
@@ -426,6 +504,25 @@ window.BoardRender = (function () {
         '</div></main>' +
         '<footer class="foot foot-split">' + WORDMARK + sign(s) + '</footer>';
     },
+    keywords: function (s) {
+      return '<header class="hero">' +
+        (s.label ? '<div class="hero-label">' + esc(s.label) + '</div>' : '') +
+        '<h1>' + br(s.title) + '</h1>' +
+        (s.intro ? '<p class="hero-intro">' + br(s.intro) + '</p>' : '') + '</header>' +
+        '<main class="fit"><div class="fit-inner kw-list">' +
+        (s.groups || []).map(function (g, i) {
+          return '<section class="kw' + (g.image ? ' has-img' : '') + '"><div class="kw-num">' + String(i + 1).padStart(2, '0') + '</div><div class="kw-body">' +
+            (g.sub ? '<div class="kw-tag">' + br(g.sub) + '</div>' : '') +
+            '<h2 class="kw-name">' + br(g.name) + '</h2>' +
+            (g.text ? '<p class="kw-text">' + br(g.text) + '</p>' : '') +
+            '</div>' +
+            (g.image ? '<div class="kw-img"><img src="' + esc(g.image) + '" alt=""></div>' : '') +
+            '</section>';
+        }).join('') +
+        '</div></main>' +
+        '<footer class="foot foot-split">' + WORDMARK +
+        (s.footnote ? '<div class="kw-foot">' + br(s.footnote) + '</div>' : '') + '</footer>';
+    },
     notice: function (s) {
       return hero(s) +
         '<main class="fit fit-top"><div class="fit-inner">' +
@@ -456,7 +553,7 @@ window.BoardRender = (function () {
   function render(slide) {
     var el = document.createElement('section');
     var type = TEMPLATES[slide.type] ? slide.type : 'notice';
-    el.className = 'slide slide-' + type;
+    el.className = 'slide slide-' + type + (slide.theme === 'light' ? ' theme-light' : '');
     el.innerHTML = TEMPLATES[type](slide);
     Array.prototype.forEach.call(el.querySelectorAll('img'), function (img) {
       img.addEventListener('load', function () { fit(el); });
@@ -528,6 +625,7 @@ window.BoardRender = (function () {
     statement: '방침 (문단형)',
     list: '방침 (번호형)',
     goals: '목표 (항목형)',
+    keywords: '키워드 카드',
     image: '이미지 / 포스터'
   };
 
@@ -540,6 +638,7 @@ window.BoardRender = (function () {
     statement: function () { return { type: 'statement', title: '제목', subtitle: '', body: '첫 번째 문단\n\n두 번째 문단', date: today(), signer: '' }; },
     list: function () { return { type: 'list', title: '제목', items: ['첫 번째 항목'], note: '', date: today(), signer: '' }; },
     goals: function () { return { type: 'goals', title: '제목', groups: [{ name: '목표명', sub: '', text: '· 세부 목표\n설명 또는 수치' }], date: today(), signer: '' }; },
+    keywords: function () { return { type: 'keywords', label: '', title: '제목', intro: '', groups: [{ sub: '작은 설명', name: '키워드', text: '내용' }], footnote: '' }; },
     image: function () { return { type: 'image', url: '', caption: '', fit: 'contain' }; }
   };
 
@@ -564,6 +663,14 @@ window.BoardRender = (function () {
       ['groups', '목표 그룹', 'groups'],
       ['date', '날짜', 'text'],
       ['signer', '서명', 'text']
+    ],
+    keywords: [
+      ['theme', '배경', 'select', { '': '갈색', light: '밝은색' }],
+      ['label', '머리표 (선택)', 'text'],
+      ['title', '제목', 'textarea', 2],
+      ['intro', '소개 문구 (선택)', 'textarea', 2],
+      ['groups', '키워드 카드 (01, 02 … 자동 표시)', 'groups'],
+      ['footnote', '하단 문구 (선택)', 'text']
     ],
     notice: [
       ['label', '머리표 (예: 공지, 안내, 행사)', 'text'],
@@ -694,11 +801,19 @@ window.BoardRender = (function () {
       );
       head.append(h('span', null, '그룹 ' + (i + 1)), ctrl);
       var grid = h('div', 'grid2');
-      var n = inputFor(g, 'name', 'textarea', 2); n.placeholder = '목표명';
-      var s = inputFor(g, 'sub', 'textarea', 2); s.placeholder = '부제 (선택)';
+      var kw = slide.type === 'keywords';
+      var n = inputFor(g, 'name', 'textarea', 2); n.placeholder = kw ? '키워드 (굵은 제목)' : '목표명';
+      var s = inputFor(g, 'sub', 'textarea', 2); s.placeholder = kw ? '위 작은 설명 (선택)' : '부제 (선택)';
       grid.append(n, s);
-      var t = inputFor(g, 'text', 'textarea', 6);
-      gb.append(head, grid, t, h('p', 'hint', '"·" 로 시작하는 줄은 굵은 항목, 나머지 줄은 그 아래 설명으로 표시됩니다.'));
+      var t = inputFor(g, 'text', 'textarea', kw ? 3 : 6); t.placeholder = kw ? '내용' : '';
+      gb.append(head, grid, t);
+      if (kw) {
+        var im = inputFor(g, 'image', 'text'); im.placeholder = '인증 마크 이미지 주소 (예: img/radon.png 또는 https://…)';
+        im.style.marginTop = '8px';
+        gb.append(im);
+      } else {
+        gb.append(h('p', 'hint', '"·" 로 시작하는 줄은 굵은 항목, 나머지 줄은 그 아래 설명으로 표시됩니다.'));
+      }
       box.append(gb);
     });
     box.append(btn('+ 목표 그룹 추가', function () { arr.push({ name: '목표명', sub: '', text: '· 세부 목표' }); changed(true); }, ''));
