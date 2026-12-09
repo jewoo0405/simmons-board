@@ -168,6 +168,40 @@
 .kw-img { align-self: center; display: flex; align-items: center; justify-content: center; }
 .kw-img img { display: block; max-width: 100%; max-height: calc(150px * var(--k)); object-fit: contain; }
 
+/* ---------- 기술 소개 (feature) ---------- */
+.ft { display: flex; flex-direction: column; gap: calc(44px * var(--k)); }
+.ft-stat { text-align: center; }
+.ft-stat-num {
+  font-size: calc(190px * var(--k));
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: var(--brown);
+  font-variant-numeric: tabular-nums;
+}
+.ft-stat-label { margin-top: calc(20px * var(--k)); font-size: calc(44px * var(--k)); font-weight: 700; line-height: 1.4; }
+.ft-photo { display: block; width: 100%; height: calc(560px * var(--k)); object-fit: cover; border-radius: 22px; }
+.ft-cards { display: grid; gap: calc(26px * var(--k)) 26px; }
+.ft-cards.cols-2 { grid-template-columns: 1fr 1fr; }
+.ft-cards.cols-3 { grid-template-columns: 1fr 1fr 1fr; }
+.ft-card { border-radius: 22px; background: #f2f2f2; overflow: hidden; }
+.ft-card-img img { display: block; width: 100%; height: calc(270px * var(--k)); object-fit: cover; }
+.ft-cards.round .ft-card { background: none; text-align: center; }
+.ft-cards.round .ft-card-img img { width: 86%; height: auto; aspect-ratio: 1; margin: 0 auto; object-fit: contain; }
+.ft-card-body { padding: calc(6px * var(--k)) 32px calc(34px * var(--k)); }
+.ft-cards.round .ft-card-body { padding: calc(24px * var(--k)) 0 0; }
+.ft-card-tag { font-size: calc(24px * var(--k)); font-weight: 700; color: #8a6a4f; letter-spacing: 0.02em; }
+.ft-card h2 { margin: calc(4px * var(--k)) 0 0; font-size: calc(42px * var(--k)); font-weight: 800; line-height: 1.25; letter-spacing: -0.01em; }
+.ft-card p { margin: calc(12px * var(--k)) 0 0; font-size: calc(27px * var(--k)); line-height: 1.55; color: #4a4038; }
+.ft-points { list-style: none; margin: 0; padding: 0; }
+.ft-points li {
+  border-top: 4px solid var(--ink);
+  padding: calc(24px * var(--k)) 0 calc(28px * var(--k));
+  font-size: calc(38px * var(--k));
+  font-weight: 700;
+  line-height: 1.45;
+}
+
 /* ---------- 밝은 테마 (theme: 'light') ---------- */
 .theme-light { background: #fbf8f4; }
 .theme-light .hero { background: linear-gradient(180deg, #efe3d5 0%, #fbf8f4 100%); color: #3b2a1e; padding-bottom: 40px; }
@@ -177,6 +211,25 @@
 .theme-light .kw-num { color: #c0915f; }
 .theme-light .kw-tag { color: #a5784e; }
 .theme-light .kw-foot { color: #8a5f3c; }
+
+/* ---------- 모노 테마 (theme: 'mono') — 짙은 회색 + 흰색 ---------- */
+.theme-mono { --brown: #2b2b2b; background: #f6f5f3; color: #2b2b2b; }
+.theme-mono .hero { background: #2b2b2b; color: #fff; }
+.theme-mono .hero h1 { font-weight: 700; letter-spacing: -0.02em; }
+.theme-mono .hero-label {
+  padding: 0 0 14px; border: 0; border-bottom: 2px solid rgba(255, 255, 255, 0.6); border-radius: 0;
+  font-size: 26px; font-weight: 600; letter-spacing: 0.28em; text-transform: uppercase; color: rgba(255, 255, 255, 0.85);
+}
+.theme-mono .hero-intro { color: rgba(255, 255, 255, 0.72); }
+.theme-mono .ft-stat-num { color: #2b2b2b; font-weight: 700; }
+.theme-mono .ft-card { background: #f1f1f1; border-radius: 0; }
+.theme-mono .ft-cards.round .ft-card { background: none; }
+.theme-mono .ft-card-tag { color: #6b6b6b; letter-spacing: 0.12em; text-transform: uppercase; }
+.theme-mono .ft-card p, .theme-mono .kw-foot { color: #555; }
+.theme-mono .ft-photo { border-radius: 0; filter: grayscale(1); }
+.theme-mono .ft-points li { border-top: 2px solid #2b2b2b; font-weight: 600; }
+.theme-mono .wordmark { color: #2b2b2b; }
+.theme-mono .kw-foot { font-weight: 600; letter-spacing: 0.08em; }
 
 /* ---------- 공지 ---------- */
 .notice-img {
@@ -429,6 +482,91 @@ window.DEFAULT_BOARD = {
         }
       ],
       footnote: '침대 구매 시 꼭 확인하세요!'
+    },
+    // ---------- 뷰티레스트 기술 소개 (출처: simmons.co.kr/brand-story/beautyrest) ----------
+    {
+      id: 'br-vanadium',
+      type: 'feature',
+      theme: 'mono',
+      enabled: false,
+      label: '뷰티레스트 100주년 · 2025',
+      title: '또 한 번의 혁신,\n바나듐 강선',
+      stat: '국내 최초',
+      statLabel: '포스코 강선에 바나듐(Vanadium) 소재 적용',
+      image: 'img/br/criteria-1.jpg',
+      points: [
+        '항공 산업에서도 쓰이는 소재',
+        '강철의 강도와 온도 안정성을 높임',
+        '유연성·내구성이 뛰어나\n고압·고온 등 극한 조건도 견딤'
+      ],
+      footnote: '우리 기술, 한 장씩'
+    },
+    {
+      id: 'br-springs',
+      type: 'feature',
+      theme: 'mono',
+      enabled: false,
+      label: '4-Pocket Springs',
+      title: '탄력·지지력·형태가\n다른 포켓스프링 4종',
+      seconds: 20,
+      cards: [
+        { image: 'img/br/spring-1.png', tag: 'Pocket Spring', name: '오리지널', text: '7회전 항아리 형태\n개별 구조로 몸의 곡선을 골고루 받침' },
+        { image: 'img/br/spring-2.png', tag: 's-Pocket Spring', name: '듀얼 액션', text: '촘촘한 10회전 상부 스프링 +\n항아리 모양 하부 스프링' },
+        { image: 'img/br/spring-3.png', tag: 'Double-Pocket Spring', name: '듀얼 서포트', text: '포켓스프링 속 또 하나의\n포켓스프링, 충격을 이중 흡수' },
+        { image: 'img/br/spring-4.png', tag: 'i-Pocket Spring', name: '울트라 서포트', text: '스프링 사이 일직선 구조로\n체중 분산, 탄력 오래 유지' }
+      ],
+      footnote: '우리 기술, 한 장씩'
+    },
+    {
+      id: 'br-zoning',
+      type: 'feature',
+      theme: 'mono',
+      enabled: false,
+      label: 'Zoning System',
+      title: '내 몸에 가장 편안한 Zone',
+      intro: '체중 중심과 체형을 고려해 포켓스프링을 조합·배치하는\n시몬스만의 맞춤 지지력 기술',
+      seconds: 20,
+      cards: [
+        { image: 'img/br/zone-1.png', name: '포켓스프링', text: '간섭은 적고 형태 유지에\n우수한 배열' },
+        { image: 'img/br/zone-2.png', name: 'MPS 시스템', text: '하중·체형에 따라 기능이 다른\n3종 포켓스프링 배열 (특허)' },
+        { image: 'img/br/zone-3.png', name: '노와이어 이너 시스템', text: '가장자리를 고탄력 전용폼으로\n감싸 배김·무너짐 방지' },
+        { image: 'img/br/zone-4.png', name: '더블 엣지 시스템', text: '가장자리에 더블-포켓스프링을\n배열해 지지력 강화' }
+      ],
+      footnote: '특허 등록 제10-1707713호'
+    },
+    {
+      id: 'br-criteria',
+      type: 'feature',
+      theme: 'mono',
+      enabled: false,
+      label: '2-Comfort Criteria',
+      title: '모방할 수 없는 편안함,\n엄격한 기준',
+      stat: '100,000+',
+      statLabel: '번 이상의 탄성·롤링 테스트',
+      image: 'img/br/criteria-2.jpg',
+      points: [
+        '몸무게·뒤척임 횟수·사용 기간까지 예상한\n극한 시험 환경',
+        '스프링 끝을 안쪽으로 접어\n포켓 커버와의 간섭 방지',
+        '부드러운 표면감을 오래 유지'
+      ],
+      footnote: '우리 기술, 한 장씩'
+    },
+    {
+      id: 'br-heritage',
+      type: 'feature',
+      theme: 'mono',
+      enabled: false,
+      label: 'Heritage',
+      title: '1920년대 원단을\n다시 해석하다',
+      intro: '볼드한 스트라이프, 빅 플라워 —\n1920~30년대 미국 가정의 라이프스타일을 오마주',
+      round: true,
+      cards: [
+        { image: 'img/br/fabric-1.png', name: '젤몬' },
+        { image: 'img/br/fabric-2.png', name: '자스민' },
+        { image: 'img/br/fabric-3.png', name: '에디슨' }
+      ],
+      points: ['100년의 헤리티지, 뷰티레스트'],
+      footnote: '우리 기술, 한 장씩'
     }
   ]
 };
@@ -523,6 +661,34 @@ window.BoardRender = (function () {
         '<footer class="foot foot-split">' + WORDMARK +
         (s.footnote ? '<div class="kw-foot">' + br(s.footnote) + '</div>' : '') + '</footer>';
     },
+    // 기술 소개: 큰 숫자(stat) + 사진 + 카드(2열/3열) + 요점
+    feature: function (s) {
+      var cards = s.cards || [];
+      var cols = s.cols || (cards.length === 3 ? 3 : 2);
+      return '<header class="hero">' +
+        (s.label ? '<div class="hero-label">' + esc(s.label) + '</div>' : '') +
+        '<h1>' + br(s.title) + '</h1>' +
+        (s.intro ? '<p class="hero-intro">' + br(s.intro) + '</p>' : '') + '</header>' +
+        '<main class="fit"><div class="fit-inner ft">' +
+        (s.stat ? '<div class="ft-stat"><div class="ft-stat-num">' + esc(s.stat) + '</div>' +
+          (s.statLabel ? '<div class="ft-stat-label">' + br(s.statLabel) + '</div>' : '') + '</div>' : '') +
+        (s.image ? '<img class="ft-photo" src="' + esc(s.image) + '" alt="">' : '') +
+        (cards.length ? '<div class="ft-cards cols-' + cols + (s.round ? ' round' : '') + '">' + cards.map(function (c) {
+          return '<div class="ft-card">' +
+            (c.image ? '<div class="ft-card-img"><img src="' + esc(c.image) + '" alt=""></div>' : '') +
+            '<div class="ft-card-body">' +
+            (c.tag ? '<div class="ft-card-tag">' + br(c.tag) + '</div>' : '') +
+            '<h2>' + br(c.name) + '</h2>' +
+            (c.text ? '<p>' + br(c.text) + '</p>' : '') +
+            '</div></div>';
+        }).join('') + '</div>' : '') +
+        ((s.points || []).length ? '<ul class="ft-points">' + s.points.map(function (p) {
+          return '<li>' + br(p) + '</li>';
+        }).join('') + '</ul>' : '') +
+        '</div></main>' +
+        '<footer class="foot foot-split">' + WORDMARK +
+        (s.footnote ? '<div class="kw-foot">' + br(s.footnote) + '</div>' : '') + '</footer>';
+    },
     notice: function (s) {
       return hero(s) +
         '<main class="fit fit-top"><div class="fit-inner">' +
@@ -553,7 +719,7 @@ window.BoardRender = (function () {
   function render(slide) {
     var el = document.createElement('section');
     var type = TEMPLATES[slide.type] ? slide.type : 'notice';
-    el.className = 'slide slide-' + type + (slide.theme === 'light' ? ' theme-light' : '');
+    el.className = 'slide slide-' + type + (/^(light|mono)$/.test(slide.theme) ? ' theme-' + slide.theme : '');
     el.innerHTML = TEMPLATES[type](slide);
     Array.prototype.forEach.call(el.querySelectorAll('img'), function (img) {
       img.addEventListener('load', function () { fit(el); });
